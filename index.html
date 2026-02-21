@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Математическа игра – Дроби</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1123;
+    --card: #1a1d3a;
+    --card2: #22264a;
+    --accent1: #f7c94b;
+    --accent2: #ff6b9d;
+    --accent3: #4ecdc4;
+    --accent4: #a78bfa;
+    --text: #e8eaff;
+    --muted: #8890bb;
+    --correct: #4ade80;
+    --wrong: #f87171;
+    --border: #2e3260;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    padding: 20px;
+    background-image: 
+      radial-gradient(circle at 20% 20%, #1e1060 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, #0d2060 0%, transparent 50%);
+  }
+
+  .stars {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    opacity: 0.4;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.3); }
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    padding: 30px 0 20px;
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: var(--accent1);
+    text-shadow: 0 0 30px rgba(247,201,75,0.4);
+    letter-spacing: 1px;
+  }
+  header p {
+    color: var(--muted);
+    margin-top: 6px;
+    font-size: 1rem;
+  }
+
+  .name-card {
+    background: var(--card);
+    border: 2px solid var(--accent4);
+    border-radius: 18px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    box-shadow: 0 0 30px rgba(167,139,250,0.15);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .name-card label {
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent4);
+    white-space: nowrap;
+  }
+  .name-card input {
+    flex: 1;
+    min-width: 200px;
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .name-card input:focus { border-color: var(--accent4); }
+
+  .task-card {
+    background: var(--card);
+    border-radius: 20px;
+    margin-bottom: 24px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+
+  .task-header {
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+  .task-header.t1 { background: linear-gradient(135deg, #1a3a5c, #1a2a5c); border-bottom: 2px solid #4ecdc4; }
+  .task-header.t2 { background: linear-gradient(135deg, #3a1a5c, #2a1a5c); border-bottom: 2px solid #a78bfa; }
+  .task-header.t3 { background: linear-gradient(135deg, #3a1a2c, #5c1a3a); border-bottom: 2px solid #ff6b9d; }
+  .task-header.t4 { background: linear-gradient(135deg, #1a3a1a, #1a5c2a); border-bottom: 2px solid #4ade80; }
+
+  .task-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .t1 .task-num { background: #4ecdc4; color: #0f1123; }
+  .t2 .task-num { background: #a78bfa; color: #0f1123; }
+  .t3 .task-num { background: #ff6b9d; color: #0f1123; }
+  .t4 .task-num { background: #4ade80; color: #0f1123; }
+
+  .task-body { padding: 20px 24px; }
+
+  .sublabel {
+    font-weight: 800;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 14px 0 10px;
+  }
+  .sublabel:first-child { margin-top: 0; }
+
+  .problems-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .problems-grid.cols2 { grid-template-columns: 1fr 1fr; }
+  .problems-grid.cols4 { grid-template-columns: repeat(4, 1fr); }
+
+  @media (max-width: 600px) {
+    .problems-grid.cols4 { grid-template-columns: 1fr 1fr; }
+    .problems-grid.cols2 { grid-template-columns: 1fr; }
+  }
+
+  .problem-item {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    transition: border-color 0.2s;
+  }
+  .problem-item .problem-text {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .problem-item input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .problem-item input:focus { border-color: var(--accent1); }
+  .problem-item input.correct { border-color: var(--correct); background: rgba(74,222,128,0.08); }
+  .problem-item input.wrong { border-color: var(--wrong); background: rgba(248,113,113,0.08); }
+  .problem-item input.show-answer { border-color: var(--wrong); }
+
+  .hint-text {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .correct-answer {
+    display: none;
+    font-size: 0.78rem;
+    color: var(--correct);
+    margin-top: 4px;
+    font-weight: 700;
+  }
+  .correct-answer.visible { display: block; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 0;
+  }
+
+  .submit-btn {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent1), #e8a020);
+    color: #0f1123;
+    border: none;
+    border-radius: 16px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 20px rgba(247,201,75,0.3);
+    margin-bottom: 24px;
+  }
+  .submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(247,201,75,0.5);
+  }
+  .submit-btn:active { transform: translateY(0); }
+
+  .results-card {
+    display: none;
+    background: var(--card);
+    border: 2px solid var(--accent1);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    margin-bottom: 30px;
+    box-shadow: 0 0 60px rgba(247,201,75,0.2);
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .results-card.visible { display: block; }
+
+  .result-name {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .score-big {
+    font-family: 'Fredoka One', cursive;
+    font-size: 5rem;
+    color: var(--accent1);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(247,201,75,0.5);
+  }
+  .score-of {
+    font-size: 1.4rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .score-msg {
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin: 10px 0 16px;
+  }
+  .score-stars {
+    font-size: 2.5rem;
+    letter-spacing: 6px;
+  }
+  .progress-bar-wrap {
+    background: var(--card2);
+    border-radius: 999px;
+    height: 14px;
+    margin: 16px auto 0;
+    max-width: 400px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent3), var(--accent1));
+    border-radius: 999px;
+    transition: width 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+  }
+
+  /* Fraction display helpers */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    font-weight: 700;
+    line-height: 1.1;
+    font-size: 0.95em;
+    margin: 0 2px;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+  .frac .den { padding: 0 3px; }
+
+  .task2-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 500px) { .task2-grid { grid-template-columns: 1fr; } }
+
+  .task2-item {
+    background: var(--card2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .task2-eq {
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .task2-eq .box-hint {
+    background: rgba(247,201,75,0.15);
+    border: 2px dashed var(--accent1);
+    border-radius: 6px;
+    padding: 2px 10px;
+    color: var(--accent1);
+    font-size: 1rem;
+    font-style: italic;
+  }
+  .task2-item input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .task2-item input:focus { border-color: var(--accent1); }
+  .task2-item input.correct { border-color: var(--correct); background: rgba(74,222,128,0.08); }
+  .task2-item input.wrong { border-color: var(--wrong); background: rgba(248,113,113,0.08); }
+
+  .label-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrapper">
+  <header>
+    <h1>🧮 Математическа игра</h1>
+    <p>Обикновени дроби &amp; Смесени числа</p>
+  </header>
+
+  <div class="name-card">
+    <label for="studentName">✏️ Твоето име:</label>
+    <input type="text" id="studentName" placeholder="Напиши своето ime тук...">
+  </div>
+
+  <!-- TASK 1 -->
+  <div class="task-card">
+    <div class="task-header t1">
+      <div class="task-num">1</div>
+      <span>Запишете с обикновени дроби</span>
+    </div>
+    <div class="task-body">
+      <div class="hint-text" style="margin-bottom:12px;">Формат на отговор: числител/знаменател &nbsp;→&nbsp; пример: <strong>45/100</strong></div>
+      
+      <div class="sublabel">а)</div>
+      <div class="problems-grid cols4" id="t1a"></div>
+      
+      <div class="sublabel">б)</div>
+      <div class="problems-grid cols4" id="t1b"></div>
+    </div>
+  </div>
+
+  <!-- TASK 2 -->
+  <div class="task-card">
+    <div class="task-header t2">
+      <div class="task-num">2</div>
+      <span>Открийте скритото число</span>
+    </div>
+    <div class="task-body">
+      <div class="hint-text" style="margin-bottom:12px;">Напишете само числото, което трябва да замени □</div>
+      <div class="task2-grid" id="task2container"></div>
+    </div>
+  </div>
+
+  <!-- TASK 3 -->
+  <div class="task-card">
+    <div class="task-header t3">
+      <div class="task-num">3</div>
+      <span>Запишете с обикновена несъкратима дроб</span>
+    </div>
+    <div class="task-body">
+      <div class="hint-text" style="margin-bottom:12px;">Дробта трябва да е несъкратима! &nbsp;Формат: <strong>2/5</strong> или <strong>25/2</strong></div>
+      <div id="t3container"></div>
+    </div>
+  </div>
+
+  <!-- TASK 4 -->
+  <div class="task-card">
+    <div class="task-header t4">
+      <div class="task-num">4</div>
+      <span>Превърнете в смесени числа</span>
+    </div>
+    <div class="task-body">
+      <div class="hint-text" style="margin-bottom:12px;">Формат: <strong>4 3/10</strong> &nbsp;или само дроб: <strong>8/25</strong> &nbsp;(дробната частта трябва да е несъкратима)</div>
+      <div id="t4container"></div>
+    </div>
+  </div>
+
+  <button class="submit-btn" onclick="checkAll()">🎯 Провери отговорите</button>
+
+  <div class="results-card" id="resultsCard">
+    <div class="result-name">Резултат за <strong id="nameDisplay">—</strong></div>
+    <div class="score-big" id="scoreBig">0</div>
+    <div class="score-of">от <span id="scoreTotal">0</span> точки</div>
+    <div class="score-msg" id="scoreMsg"></div>
+    <div class="score-stars" id="scoreStars"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ───────── Starfield ─────────
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 80; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const size = Math.random() * 2.5 + 0.5;
+  s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s`;
+  starsEl.appendChild(s);
+}
+
+// ───────── GCD & fraction utils ─────────
+function gcd(a, b) {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) { let t = b; b = a % b; a = t; }
+  return a;
+}
+
+function parseFraction(str) {
+  str = str.trim().replace(/,/g, '.');
+  // mixed: "4 3/10"
+  const m = str.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (m) {
+    const w = +m[1], n = +m[2], d = +m[3];
+    if (d === 0) return null;
+    return { num: w * d + n, den: d };
+  }
+  // fraction: "2/5"
+  const f = str.match(/^(\d+)\/(\d+)$/);
+  if (f) {
+    const n = +f[1], d = +f[2];
+    if (d === 0) return null;
+    return { num: n, den: d };
+  }
+  // integer
+  if (/^\d+$/.test(str)) return { num: +str, den: 1 };
+  return null;
+}
+
+function checkFrac(userStr, expNum, expDen, needReduced) {
+  const p = parseFraction(userStr);
+  if (!p) return false;
+  if (p.num * expDen !== p.den * expNum) return false;
+  if (needReduced && gcd(p.num, p.den) !== 1) return false;
+  return true;
+}
+
+function formatAnswer(num, den) {
+  if (den === 1) return String(num);
+  if (num > den) {
+    const w = Math.floor(num / den);
+    const r = num % den;
+    return r === 0 ? String(w) : `${w} ${r}/${den}`;
+  }
+  return `${num}/${den}`;
+}
+
+// ───────── Data ─────────
+const task1 = {
+  a: [
+    { text: '45 : 100', num: 45, den: 100 },
+    { text: '6 : 10',   num: 6,  den: 10  },
+    { text: '10 : 100', num: 10, den: 100 },
+  ],
+  b: [
+    { text: '2 : 100',   num: 2,   den: 100  },
+    { text: '20 : 1000', num: 20,  den: 1000 },
+    { text: '145 : 100', num: 145, den: 100  },
+  ]
+};
+
+// task2: find the missing number (□ in numerator or denominator)
+const task2 = [
+  { label:'а)', topNum: '□', botNum: '100', isNumerator: true,  value: 0.54, answer: 54,  display: '0,54 = □/100' },
+  { label:'б)', topNum: '64', botNum: '□',  isNumerator: false, value: 6.4,  answer: 10,  display: '6,4 = 64/□'  },
+  { label:'в)', topNum: '□', botNum: '10',  isNumerator: true,  value: 8.2,  answer: 82,  display: '8,2 = □/10'  },
+  { label:'г)', topNum: '128', botNum: '□', isNumerator: false, value: 12.8, answer: 10,  display: '12,8 = 128/□'},
+];
+
+const task3rows = [
+  { label: 'а)', items: [
+    { text: '0,4',  num: 2,    den: 5   },
+    { text: '0,6',  num: 3,    den: 5   },
+    { text: '0,9',  num: 9,    den: 10  },
+    { text: '12,5', num: 25,   den: 2   },
+  ]},
+  { label: 'б)', items: [
+    { text: '76,31', num: 7631, den: 100  },
+    { text: '75,29', num: 7529, den: 100  },
+    { text: '0,05',  num: 1,    den: 20   },
+    { text: '19,56', num: 489,  den: 25   },
+  ]},
+  { label: 'в)', items: [
+    { text: '0,305', num: 61,   den: 200  },
+    { text: '0,005', num: 1,    den: 200  },
+    { text: '1,40',  num: 7,    den: 5    },
+    { text: '56,98', num: 2849, den: 50   },
+  ]},
+  { label: 'г)', items: [
+    { text: '0,2401', num: 2401,  den: 10000 },
+    { text: '1,4001', num: 14001, den: 10000 },
+    { text: '7,9261', num: 79261, den: 10000 },
+    { text: '0,0025', num: 1,     den: 400   },
+  ]},
+];
+
+const task4rows = [
+  { label: 'а)', items: [
+    { text: '4,3',   num: 43,    den: 10  },
+    { text: '9,5',   num: 19,    den: 2   },
+    { text: '16,8',  num: 84,    den: 5   },
+    { text: '119,4', num: 597,   den: 5   },
+  ]},
+  { label: 'б)', items: [
+    { text: '2,05', num: 41,  den: 20  },
+    { text: '1,32', num: 33,  den: 25  },
+    { text: '6,72', num: 168, den: 25  },
+    { text: '0,32', num: 8,   den: 25  },
+  ]},
+  { label: 'в)', items: [
+    { text: '35,002',  num: 17501,  den: 500  },
+    { text: '100,501', num: 100501, den: 1000 },
+    { text: '7,999',   num: 7999,   den: 1000 },
+    { text: '0,005',   num: 1,      den: 200  },
+  ]},
+];
+
+// ───────── Render helpers ─────────
+let totalProblems = 0;
+const allInputs = []; // { inputEl, check(), correctAnswer }
+
+function makeInput(id) {
+  const inp = document.createElement('input');
+  inp.type = 'text';
+  inp.id = id;
+  inp.autocomplete = 'off';
+  inp.spellcheck = false;
+  return inp;
+}
+
+function renderProblemItem(container, labelText, problemText, id, checkFn, correctStr) {
+  const div = document.createElement('div');
+  div.className = 'problem-item';
+  div.innerHTML = `
+    <div class="problem-text"><span class="label-badge">${labelText}</span>${problemText}</div>
+  `;
+  const inp = makeInput(id);
+  div.appendChild(inp);
+  const hint = document.createElement('div');
+  hint.className = 'correct-answer';
+  hint.id = 'ans_' + id;
+  hint.textContent = '✓ ' + correctStr;
+  div.appendChild(hint);
+  container.appendChild(div);
+  totalProblems++;
+  allInputs.push({ inp, check: checkFn, correct: correctStr, hintEl: hint });
+  return inp;
+}
+
+// Task 1
+function renderTask1(rows, containerId, sublabel) {
+  const container = document.getElementById(containerId);
+  rows.forEach((item, i) => {
+    renderProblemItem(
+      container,
+      sublabel,
+      item.text,
+      `t1_${containerId}_${i}`,
+      (val) => checkFrac(val, item.num, item.den, false),
+      `${item.num}/${item.den}`
+    );
+  });
+}
+renderTask1(task1.a, 't1a', 'а)');
+renderTask1(task1.b, 't1b', 'б)');
+
+// Task 2
+const t2c = document.getElementById('task2container');
+task2.forEach((item, i) => {
+  const div = document.createElement('div');
+  div.className = 'task2-item';
+
+  // Build equation display
+  const eq = document.createElement('div');
+  eq.className = 'task2-eq';
+  
+  // left side: decimal
+  const decSpan = document.createElement('span');
+  decSpan.textContent = item.display.split('=')[0].trim() + ' =';
+  eq.appendChild(decSpan);
+
+  // fraction with box
+  const fracWrap = document.createElement('span');
+  fracWrap.className = 'frac';
+  const numDiv = document.createElement('div');
+  numDiv.className = 'num';
+  numDiv.innerHTML = item.topNum === '□' ? '<span style="color:var(--accent1)">□</span>' : item.topNum;
+  const denDiv = document.createElement('div');
+  denDiv.className = 'den';
+  denDiv.innerHTML = item.botNum === '□' ? '<span style="color:var(--accent1)">□</span>' : item.botNum;
+  fracWrap.appendChild(numDiv);
+  fracWrap.appendChild(denDiv);
+  eq.appendChild(fracWrap);
+
+  div.appendChild(eq);
+
+  const inp = makeInput(`t2_${i}`);
+  inp.placeholder = 'намерете □';
+  div.appendChild(inp);
+
+  const hint = document.createElement('div');
+  hint.className = 'hint-text';
+  hint.textContent = item.label + ' ' + item.display;
+  div.insertBefore(hint, eq);
+
+  const ansEl = document.createElement('div');
+  ansEl.className = 'correct-answer';
+  ansEl.id = 'ans_t2_' + i;
+  ansEl.textContent = '✓ ' + item.answer;
+  div.appendChild(ansEl);
+
+  t2c.appendChild(div);
+  totalProblems++;
+  allInputs.push({
+    inp,
+    check: (val) => val.trim() === String(item.answer),
+    correct: String(item.answer),
+    hintEl: ansEl,
+    isT2: true
+  });
+});
+
+// Task 3
+const t3c = document.getElementById('t3container');
+task3rows.forEach((row) => {
+  const lblDiv = document.createElement('div');
+  lblDiv.className = 'sublabel';
+  lblDiv.textContent = row.label;
+  t3c.appendChild(lblDiv);
+
+  const grid = document.createElement('div');
+  grid.className = 'problems-grid cols4';
+  row.items.forEach((item, i) => {
+    renderProblemItem(
+      grid,
+      row.label,
+      item.text,
+      `t3_${row.label}_${i}`,
+      (val) => checkFrac(val, item.num, item.den, true),
+      `${item.num}/${item.den}`
+    );
+  });
+  t3c.appendChild(grid);
+});
+
+// Task 4
+const t4c = document.getElementById('t4container');
+task4rows.forEach((row) => {
+  const lblDiv = document.createElement('div');
+  lblDiv.className = 'sublabel';
+  lblDiv.textContent = row.label;
+  t4c.appendChild(lblDiv);
+
+  const grid = document.createElement('div');
+  grid.className = 'problems-grid cols4';
+  row.items.forEach((item, i) => {
+    renderProblemItem(
+      grid,
+      row.label,
+      item.text,
+      `t4_${row.label}_${i}`,
+      (val) => checkFrac(val, item.num, item.den, true),
+      formatAnswer(item.num, item.den)
+    );
+  });
+  t4c.appendChild(grid);
+});
+
+// ───────── Check all ─────────
+function checkAll() {
+  const name = document.getElementById('studentName').value.trim() || 'Ученик';
+  let correct = 0;
+
+  allInputs.forEach(({ inp, check, correct: correctStr, hintEl }) => {
+    const val = inp.value.trim();
+    const ok = val !== '' && check(val);
+    inp.classList.remove('correct', 'wrong');
+    inp.classList.add(ok ? 'correct' : 'wrong');
+    if (ok) {
+      correct++;
+    } else {
+      hintEl.classList.add('visible');
+    }
+    inp.disabled = true;
+  });
+
+  const total = allInputs.length;
+  const pct = total > 0 ? correct / total : 0;
+
+  const card = document.getElementById('resultsCard');
+  card.classList.add('visible');
+  document.getElementById('nameDisplay').textContent = name;
+  document.getElementById('scoreBig').textContent = correct;
+  document.getElementById('scoreTotal').textContent = total;
+
+  let msg, stars;
+  if (pct === 1)      { msg = '🏆 Отлично! Всичко е вярно!'; stars = '⭐⭐⭐⭐⭐'; }
+  else if (pct >= 0.8){ msg = '👏 Браво! Много добре!'; stars = '⭐⭐⭐⭐'; }
+  else if (pct >= 0.6){ msg = '🙂 Добре! Може и по-добре!'; stars = '⭐⭐⭐'; }
+  else if (pct >= 0.4){ msg = '📚 Трябва малко повече учене!'; stars = '⭐⭐'; }
+  else                { msg = '💪 Не се отказвай! Опитай пак!'; stars = '⭐'; }
+
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('scoreStars').textContent = stars;
+
+  // Animate progress bar
+  setTimeout(() => {
+    document.getElementById('progressFill').style.width = (pct * 100) + '%';
+  }, 100);
+
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  // Disable submit button
+  document.querySelector('.submit-btn').disabled = true;
+  document.querySelector('.submit-btn').style.opacity = '0.5';
+}
+</script>
+</body>
+</html>
